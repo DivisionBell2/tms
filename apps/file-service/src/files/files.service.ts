@@ -1,7 +1,7 @@
 import { Injectable, NotFoundException } from "@nestjs/common";
 import { join } from "node:path";
 import { PrismaService } from "../prisma/prisma.service";
-import type { FileGetMetaRequestDto, FileMetaDto, FileUploadRequestDto, FileDeleteRequestDto } from "@tms/contracts";
+import type { FileGetMetaRequestDto, FileMetaDto, FileUploadRequestDto, FileDeleteRequestDto, FileDeleteManyRequestDto } from "@tms/contracts";
 import { mkdir, unlink, writeFile } from "node:fs/promises";
 import { resolveStorageDir } from "../storage-path";
 
@@ -9,6 +9,9 @@ const STORAGE_DIR = resolveStorageDir();
 
 @Injectable()
 export class FilesService {
+    deleteMany(dto: FileDeleteManyRequestDto) {
+        throw new Error("Method not implemented.");
+    }
     constructor(private readonly prisma: PrismaService) { }
 
     private toMeta(row: {

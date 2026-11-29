@@ -29,6 +29,7 @@ export {
   CMD_TEST_CASE_SECTION_LIST,
   CMD_TEST_CASE_SECTION_SET_PIN,
   EVENT_TEST_CASE_CREATED,
+  EVENT_TEST_CASE_DELETED,
   type CommandPattern,
   type EventPattern
 } from './messages/index.js';
@@ -101,7 +102,9 @@ export type {
   ListTestCaseAttachmentsResponseDto,
   TestCaseAttachmentLinkDto,
   ListTestCaseAttachmentLinksRequestDto,
-  DetachTestCaseFileRequestDto
+  DetachTestCaseFileRequestDto,
+  AttachTestCaseFileRequestDto,
+  TestCaseDeletedEventDto
 } from './dto/test-case-attachement.dto.js';
 
 export {

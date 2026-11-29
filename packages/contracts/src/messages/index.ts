@@ -40,6 +40,8 @@ export const CMD_TEST_CASE_SECTION_CREATE = 'cmd.test-case-section.create' as co
 export const CMD_TEST_CASE_SECTION_LIST = 'cmd.test-case-section.list' as const;
 export const CMD_TEST_CASE_SECTION_SET_PIN = 'cmd.test-case-section.set-pin' as const;
 
+export const EVENT_TEST_CASE_DELETED = 'event.test-case.deleted' as const;
+
 export type CommandPattern =
   | typeof CMD_PING
   | typeof CMD_AUTH_REGISTER
@@ -70,4 +72,4 @@ export type CommandPattern =
   | typeof CMD_TEST_CASE_SECTION_LIST
   | typeof CMD_TEST_CASE_SECTION_SET_PIN
 
-  export type EventPattern = typeof EVENT_TEST_CASE_CREATED;
+  export type EventPattern = typeof EVENT_TEST_CASE_CREATED | typeof EVENT_TEST_CASE_DELETED;

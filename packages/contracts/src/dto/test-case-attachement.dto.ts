@@ -32,3 +32,8 @@ export interface AttachTestCaseFileRequestDto {
     testCaseId: string;
     fileId: string;
 }
+
+export interface TestCaseDeletedEventDto {
+    id: string;
+    fileIds: string[];
+}
