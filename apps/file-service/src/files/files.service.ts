@@ -2,16 +2,13 @@ import { Injectable, NotFoundException } from "@nestjs/common";
 import { join } from "node:path";
 import { PrismaService } from "../prisma/prisma.service";
 import type { FileGetMetaRequestDto, FileMetaDto, FileUploadRequestDto, FileDeleteRequestDto, FileDeleteManyRequestDto } from "@tms/contracts";
-import { mkdir, unlink, writeFile } from "node:fs/promises";
+import { mkdir, rm, unlink, writeFile } from "node:fs/promises";
 import { resolveStorageDir } from "../storage-path";
 
 const STORAGE_DIR = resolveStorageDir();
 
 @Injectable()
 export class FilesService {
-    deleteMany(dto: FileDeleteManyRequestDto) {
-        throw new Error("Method not implemented.");
-    }
     constructor(private readonly prisma: PrismaService) { }
 
     private toMeta(row: {
@@ -82,5 +79,17 @@ export class FilesService {
 
         await this.prisma.file.delete({ where: { id: dto.fileId } });
         return { ok: true }
+    }
+
+    async deleteMany(dto: FileDeleteManyRequestDto): Promise<{ deleted: number }> {
+        if (dto.fileIds.length === 0) return { deleted: 0 };
+
+        const rows = await this.prisma.file.findMany({ where: { id: { in: dto.fileIds } } });
+
+        await Promise.all(rows.map((row) => rm(join(STORAGE_DIR, row.path), { force: true })));
+
+        await this.prisma.file.deleteMany({ where: { id: { in: rows.map((row) => row.id) }} });
+
+        return { deleted: rows.length };
     }
 }

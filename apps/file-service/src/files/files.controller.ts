@@ -1,6 +1,6 @@
 import { Controller } from "@nestjs/common";
 import { FilesService } from "./files.service";
-import { MessagePattern, Payload } from "@nestjs/microservices";
+import { EventPattern, MessagePattern, Payload } from "@nestjs/microservices";
 import {
     CMD_FILE_DELETE,
     CMD_FILE_GET_META,
@@ -9,7 +9,9 @@ import {
     type FileUploadRequestDto,
     type FileDeleteRequestDto,
     type FileDeleteManyRequestDto,
-    CMD_FILE_DELETE_MANY
+    type TestCaseDeletedEventDto,
+    CMD_FILE_DELETE_MANY,
+    EVENT_TEST_CASE_DELETED
 } from "@tms/contracts";
 
 @Controller()
@@ -33,5 +35,10 @@ export class FilesController {
     @MessagePattern(CMD_FILE_DELETE_MANY)
     deleteMany(@Payload() dto: FileDeleteManyRequestDto) {
         return this.files.deleteMany(dto);
+    }
+
+    @EventPattern(EVENT_TEST_CASE_DELETED)
+    onTestCaseDeleted(@Payload() event: TestCaseDeletedEventDto) {
+        return this.files.deleteMany({ fileIds: event.fileIds })
     }
 }

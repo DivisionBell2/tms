@@ -23,5 +23,18 @@ describe('FilesController: удаление нескольких файлов', 
 
         expect(service.deleteMany).toHaveBeenCalledWith({ fileIds: ['f1', 'f2'] });
         expect(result).toEqual({ deleted: 2 });
-    })
+    });
+
+    it('событие event.test-case.deleted - это EventPattern (ответа нет)', () => {
+        expect(meta(PATTERN_METADATA, 'onTestCaseDeleted')).toEqual([EVENT_TEST_CASE_DELETED]);
+        expect(meta(PATTERN_HANDLER_METADATA, 'onTestCaseDeleted')).toBe(PatternHandler.EVENT);
+    });
+
+    it('обработчик события берет fileIds из события и удаляет эти файлы', async () => {
+        const service = { deleteMany: jest.fn() };
+        const controller = new FilesController(service as never);
+
+        controller.onTestCaseDeleted({ id: 'tc1', fileIds: ['f1', 'f2'] });
+        expect(service.deleteMany).toHaveBeenCalledWith({ fileIds: ['f1', 'f2'] });
+    });
 });

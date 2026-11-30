@@ -1,0 +1,52 @@
+import { join } from "node:path";
+import { rm } from 'node:fs/promises';
+import { resolveStorageDir } from "../storage-path";
+import { FilesService } from "./files.service";
+
+jest.mock('../prisma/prisma.service', () => ({ PrismaService: class {} }));
+jest.mock('node:fs/promises');
+
+const stored = (path: string) => join(resolveStorageDir(), path);
+
+function setup() {
+    const prisma = {
+        file: {
+            findMany: jest.fn().mockResolvedValue([]),
+            deleteMany: jest.fn().mockResolvedValue({ count: 0 })
+        }
+    }
+
+    return { prisma, service: new FilesService(prisma as never)};
+}
+
+describe('FileService.deleteMany', () => {
+    beforeEach(() => jest.mocked(rm).mockClear());
+
+    it('с пустым списком ничего не трогает', async () => {
+        const { service, prisma } = setup();
+
+        const result = await service.deleteMany({ fileIds: [] });
+
+        expect(result).toEqual({ deleted: 0 });
+        expect(prisma.file.findMany).not.toHaveBeenCalled();
+        expect(prisma.file.deleteMany).not.toHaveBeenCalled();
+    });
+
+    it('ищет в БД только запрошенные id', async () => {
+        const { service, prisma } = setup();
+
+        await service.deleteMany({ fileIds: ['f1', 'f2'] });
+
+        expect(prisma.file.findMany).toHaveBeenCalledWith({ where: { id: { in: ['f1', 'f2'] }} })
+    });
+
+    it('удаляет файл с диска и строку из БД', async () => {
+        const { service, prisma } = setup();
+        prisma.file.findMany.mockResolvedValue([{ id: 'f1', path: 'f1' }]);
+
+        await service.deleteMany({ fileIds: ['f1'] });
+
+        expect(rm).toHaveBeenCalledWith(stored('f1'), { force: true });
+        expect(prisma.file.deleteMany).toHaveBeenCalledWith({ where: { id: { in: ['f1'] }} });
+    });
+});
