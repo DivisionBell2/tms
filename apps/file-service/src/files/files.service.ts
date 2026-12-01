@@ -86,7 +86,7 @@ export class FilesService {
 
         const rows = await this.prisma.file.findMany({ where: { id: { in: dto.fileIds } } });
 
-        await Promise.all(rows.map((row) => rm(join(STORAGE_DIR, row.path), { force: true })));
+        await Promise.all(rows.filter((row) => row.path).map((row) => rm(join(STORAGE_DIR, row.path), { force: true })));
 
         await this.prisma.file.deleteMany({ where: { id: { in: rows.map((row) => row.id) }} });
 

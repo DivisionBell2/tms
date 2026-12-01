@@ -3,7 +3,7 @@ import { rm } from 'node:fs/promises';
 import { resolveStorageDir } from "../storage-path";
 import { FilesService } from "./files.service";
 
-jest.mock('../prisma/prisma.service', () => ({ PrismaService: class {} }));
+jest.mock('../prisma/prisma.service', () => ({ PrismaService: class { } }));
 jest.mock('node:fs/promises');
 
 const stored = (path: string) => join(resolveStorageDir(), path);
@@ -16,8 +16,19 @@ function setup() {
         }
     }
 
-    return { prisma, service: new FilesService(prisma as never)};
+    return { prisma, service: new FilesService(prisma as never) };
 }
+
+const row = (overrides: Record<string, unknown> = {}) => ({
+    id: 'f1',
+    ownerId: 'u1',
+    filename: 'report.pdf',
+    mime: 'application/pdf',
+    size: 5,
+    path: 'f1',
+    createdAt: new Date('2026-01-01T00:00:00.000Z'),
+    ...overrides
+});
 
 describe('FileService.deleteMany', () => {
     beforeEach(() => jest.mocked(rm).mockClear());
@@ -37,7 +48,7 @@ describe('FileService.deleteMany', () => {
 
         await service.deleteMany({ fileIds: ['f1', 'f2'] });
 
-        expect(prisma.file.findMany).toHaveBeenCalledWith({ where: { id: { in: ['f1', 'f2'] }} })
+        expect(prisma.file.findMany).toHaveBeenCalledWith({ where: { id: { in: ['f1', 'f2'] } } })
     });
 
     it('удаляет файл с диска и строку из БД', async () => {
@@ -47,6 +58,70 @@ describe('FileService.deleteMany', () => {
         await service.deleteMany({ fileIds: ['f1'] });
 
         expect(rm).toHaveBeenCalledWith(stored('f1'), { force: true });
-        expect(prisma.file.deleteMany).toHaveBeenCalledWith({ where: { id: { in: ['f1'] }} });
+        expect(prisma.file.deleteMany).toHaveBeenCalledWith({ where: { id: { in: ['f1'] } } });
+    });
+
+    it('возвращает сколько файлов реально было', async () => {
+        const { service, prisma } = setup();
+        prisma.file.findMany.mockResolvedValue([{ id: 'f1', path: 'f1' }]);
+
+        const result = await service.deleteMany({ fileIds: ['f1', 'already-gone'] });
+
+        expect(result).toEqual({ deleted: 1 });
+    });
+
+    it('повторный вызов для уже удаленных файлов - не ошибка', async () => {
+        const { service } = setup();
+
+        await expect(service.deleteMany({ fileIds: ['gone'] })).resolves.toEqual({ deleted: 0 });
+    });
+
+    it('не пытается удалять "папку", если у строки путсой path', async () => {
+        const { service, prisma } = setup();
+        prisma.file.findMany.mockResolvedValue([{ id: 'f1', path: '' }]);
+
+        await service.deleteMany({ fileIds: ['f1'] });
+
+        expect(rm).not.toHaveBeenCalled();
+        expect(prisma.file.deleteMany).toHaveBeenCalledWith({ where: { id: { in: ['f1'] } } });
+    });
+});
+
+describe('FilesService.upload и getMeta: имя файла', () => {
+    function setupUpload() {
+        const prisma = {
+            file: {
+                create: jest.fn().mockResolvedValue(row({ path: '' })),
+                update: jest.fn().mockResolvedValue(row()),
+                findUnigue: jest.fn().mockResolvedValue(row())
+            }
+        };
+
+        return { prisma, service: new FilesService(prisma as never) };
+    }
+
+    const dto = {
+        ownerId: 'u1',
+        filename: 'report.pdf',
+        mime: 'application/pdf',
+        dataBase64: Buffer.from('hello').toString('base64')
+    }
+
+    it('upload записывает имя файла в БД', async () => {
+        const { service, prisma } = setupUpload();
+
+        await service.upload(dto);
+
+        expect(prisma.file.create).toHaveBeenCalledWith({
+            data: expect.objectContaining({ filename: 'report.pdf', ownerId: 'u1', size: 5 })
+        });
+    });
+
+    it('upload возвращает имя файла в метаданных', async () => {
+        const { service } = setupUpload();
+
+        const meta = await service.upload(dto);
+
+        expect(meta.filename).toEqual('report.pdf');
     });
 });
