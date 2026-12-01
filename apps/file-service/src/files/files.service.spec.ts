@@ -124,4 +124,19 @@ describe('FilesService.upload и getMeta: имя файла', () => {
 
         expect(meta.filename).toEqual('report.pdf');
     });
+
+    it('getMeta отдает сохраненное имя', async () => {
+        const { service } = setupUpload();
+
+        const meta = await service.getMeta({ fileId: 'f1' });
+
+        expect(meta.filename).toEqual({
+            id: 'f1',
+            ownerId: 'u1',
+            filename: 'report.pdf',
+            mime: 'application/pdf',
+            size: 5,
+            createdAt: '2026-01-01T00:00:00.000Z'
+        });
+    });
 });
