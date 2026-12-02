@@ -2,6 +2,7 @@ import { join } from "node:path";
 import { rm } from 'node:fs/promises';
 import { resolveStorageDir } from "../storage-path";
 import { FilesService } from "./files.service";
+import { Logger } from "@nestjs/common";
 
 jest.mock('../prisma/prisma.service', () => ({ PrismaService: class { } }));
 jest.mock('node:fs/promises');
@@ -93,12 +94,16 @@ describe('FilesService.upload и getMeta: имя файла', () => {
             file: {
                 create: jest.fn().mockResolvedValue(row({ path: '' })),
                 update: jest.fn().mockResolvedValue(row()),
-                findUnigue: jest.fn().mockResolvedValue(row())
+                findUnique: jest.fn().mockResolvedValue(row())
             }
         };
 
         return { prisma, service: new FilesService(prisma as never) };
     }
+
+    beforeEach(() => jest.mocked(rm).mockClear());
+
+    afterEach(() => jest.restoreAllMocks());
 
     const dto = {
         ownerId: 'u1',
@@ -130,7 +135,7 @@ describe('FilesService.upload и getMeta: имя файла', () => {
 
         const meta = await service.getMeta({ fileId: 'f1' });
 
-        expect(meta.filename).toEqual({
+        expect(meta).toEqual({
             id: 'f1',
             ownerId: 'u1',
             filename: 'report.pdf',
@@ -138,5 +143,30 @@ describe('FilesService.upload и getMeta: имя файла', () => {
             size: 5,
             createdAt: '2026-01-01T00:00:00.000Z'
         });
+    });
+
+    it('предупреждает, сколько файлов не нашлось', async () => {
+        const { service, prisma } = setup();
+        const warn = jest.spyOn(Logger.prototype, 'warn').mockImplementation();
+        
+        prisma.file.findMany.mockResolvedValue([{ id: 'f1', path: 'f1' }]);
+
+        await service.deleteMany({ fileIds: ['f1', 'f2'] });
+
+        expect(warn).toHaveBeenCalledWith('Файлы не найдены: 1');
+    });
+
+    it('не пишет предупреждение, если нашлись все файлы', async () => {
+        const { service, prisma } = setup();
+        const warn = jest.spyOn(Logger.prototype, 'warn').mockImplementation();
+
+        prisma.file.findMany.mockResolvedValue([
+            { id: 'f1', path: 'f1' },
+            { id: 'f2', path: 'f2' },
+        ]);
+
+        await service.deleteMany({ fileIds: ['f1', 'f2' ] });
+
+        expect(warn).not.toHaveBeenCalled();
     });
 });

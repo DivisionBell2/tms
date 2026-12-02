@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException } from "@nestjs/common";
+import { Injectable, Logger, NotFoundException } from "@nestjs/common";
 import { join } from "node:path";
 import { PrismaService } from "../prisma/prisma.service";
 import type { FileGetMetaRequestDto, FileMetaDto, FileUploadRequestDto, FileDeleteRequestDto, FileDeleteManyRequestDto } from "@tms/contracts";
@@ -9,11 +9,14 @@ const STORAGE_DIR = resolveStorageDir();
 
 @Injectable()
 export class FilesService {
+    private readonly logger = new Logger(FilesService.name);
+
     constructor(private readonly prisma: PrismaService) { }
 
     private toMeta(row: {
         id: string;
         ownerId: string;
+        filename: string
         mime: string;
         size: number;
         createdAt: Date;
@@ -21,7 +24,7 @@ export class FilesService {
         return {
             id: row.id,
             ownerId: row.ownerId,
-            filename: '', // Заглушка
+            filename: row.filename,
             mime: row.mime,
             size: row.size,
             createdAt: row.createdAt.toISOString()
@@ -34,6 +37,7 @@ export class FilesService {
         const row = await this.prisma.file.create({
             data: {
                 ownerId: dto.ownerId,
+                filename: dto.filename,
                 mime: dto.mime,
                 size: buffer.length,
                 path: ''
@@ -50,8 +54,8 @@ export class FilesService {
         return this.toMeta(updated);
     }
 
-    async getMeta(dot: FileGetMetaRequestDto): Promise<FileMetaDto> {
-        const row = await this.prisma.file.findUnique({ where: { id: dot.fileId } });
+    async getMeta(dto: FileGetMetaRequestDto): Promise<FileMetaDto> {
+        const row = await this.prisma.file.findUnique({ where: { id: dto.fileId } });
 
         if (!row) throw new NotFoundException('File not found');
 
@@ -85,6 +89,12 @@ export class FilesService {
         if (dto.fileIds.length === 0) return { deleted: 0 };
 
         const rows = await this.prisma.file.findMany({ where: { id: { in: dto.fileIds } } });
+
+        const missing = dto.fileIds.length - rows.length;
+
+        if (missing > 0) {
+            this.logger.warn(`Файлы не найдены: ${missing}`);
+        }
 
         await Promise.all(rows.filter((row) => row.path).map((row) => rm(join(STORAGE_DIR, row.path), { force: true })));
 

@@ -17,6 +17,7 @@ datasource db {
 model File {
   id String @id @default(uuid())
   ownerId String
+  filename String @default("")
   mime String
   size Int
   path String

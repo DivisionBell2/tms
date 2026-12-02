@@ -7,7 +7,6 @@ import {
     CMD_FILE_UPLOAD,
     type FileGetMetaRequestDto,
     type FileUploadRequestDto,
-    type FileDeleteRequestDto,
     type FileDeleteManyRequestDto,
     type TestCaseDeletedEventDto,
     CMD_FILE_DELETE_MANY,
