@@ -2,6 +2,7 @@ import { BadRequestException, ConflictException, Controller, Delete, Get, Inject
 import { JwtAuthGuard } from "../auth/jwt-auth.guard";
 import { ClientProxy } from "@nestjs/microservices";
 import {
+    AttachTestCaseFileRequestDto,
     CMD_FILE_DELETE_MANY,
     CMD_FILE_GET_META,
     CMD_FILE_UPLOAD,
@@ -23,7 +24,6 @@ import { firstValueFrom } from "rxjs";
 import type { AuthedRequest } from "../auth/auth-http.controller";
 import { FileInterceptor } from "@nestjs/platform-express";
 import { decodeFilename } from "./filename";
-import { AttachTestCaseFileRequestDto } from "../../../../packages/contracts/src/dto/test-case-attachement.dto";
 
 function toAttachmentDto(link: TestCaseAttachmentLinkDto, meta: FileMetaDto): TestCaseAttachmentDto {
     return {

@@ -1,4 +1,4 @@
-import { NotFoundException } from "@nestjs/common";
+import { ConflictException, NotFoundException } from "@nestjs/common";
 import { AttachmentsController } from "./attachments.controller";
 import { AttachmentsService } from "./attachments.service";
 
@@ -62,6 +62,7 @@ describe('AttachmentsService.list', () => {
 describe('AttachmentsService.attach', () => {
     it('создает связку кейс - файл', async () => {
         const { service, prisma } = setup();
+        prisma.testCaseAttachment.findFirst.mockResolvedValue(null);
 
         await service.attach({ testCaseId: 'tc1', fileId: 'f1' });
 
@@ -71,7 +72,8 @@ describe('AttachmentsService.attach', () => {
     });
 
     it('возвращает созданную связку как DTO', async () => {
-        const { service } = setup();
+        const { service, prisma } = setup();
+        prisma.testCaseAttachment.findFirst.mockResolvedValue(null);
 
         const result = await service.attach({ testCaseId: 'tc1', fileId: 'f1' });
 
@@ -79,16 +81,25 @@ describe('AttachmentsService.attach', () => {
             id: 'a1',
             testCaseId: 'tc1',
             fileId: 'f1',
-            createdAt: '2026-01-01T00:00:00:00.000Z'
+            createdAt: '2026-01-01T00:00:00.000Z'
         });
     });
 
     it('для несуществующего кейса бросает NotFound и ничего не создает', async () => {
         const { service, prisma } = setup();
         prisma.testCase.findUnique.mockResolvedValue(null);
+        prisma.testCaseAttachment.findFirst.mockResolvedValue(null);
 
         await expect(service.attach({ testCaseId: 'nope', fileId: 'f1' })).rejects.toThrow(NotFoundException);
         await expect(prisma.testCaseAttachment.create).not.toHaveBeenCalled();
+    });
+
+    it('нельзя привязать один и тот же файл к одному кейсу дважды', async () => {
+        const { service, prisma } = setup();
+        prisma.testCaseAttachment.findFirst.mockResolvedValue(row());
+
+        await expect(service.attach({ testCaseId: 'tc1', fileId: 'f1' })).rejects.toThrow(new ConflictException('File already attached'));
+        expect(prisma.testCaseAttachment.create).not.toHaveBeenCalled();
     });
 });
 
