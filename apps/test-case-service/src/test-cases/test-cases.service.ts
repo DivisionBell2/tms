@@ -22,7 +22,9 @@ import {
     UpdateTestCaseRequestDto,
     UpdateTestCaseTaskRequestDto,
     UpsertTestCaseStepsRequestDto,
-    TestCaseTaskStatus
+    TestCaseTaskStatus,
+    TestCaseDeletedEventDto,
+    EVENT_TEST_CASE_DELETED
 } from "@tms/contracts";
 
 @Injectable()
@@ -164,7 +166,18 @@ export class TestCasesService {
 
         if (!existing) throw new NotFoundException('Test case not found');
 
+        const attachments = await this.prisma.testCaseAttachment.findMany({
+            where: { testCaseId: dto.id },
+            select: { fileId: true }
+        });
+
         await this.prisma.testCase.delete({ where: { id: dto.id }});
+
+        const event: TestCaseDeletedEventDto = {
+            id: dto.id,
+            fileIds: attachments.map((a) => a.fileId)
+        };
+        this.nats.emit(EVENT_TEST_CASE_DELETED, event);
 
         return { ok: true };
     }
