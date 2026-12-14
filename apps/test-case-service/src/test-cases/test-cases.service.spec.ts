@@ -72,4 +72,30 @@ describe('TestCasesService.delete', () => {
 
         expect(calls).toEqual(['findMany', 'delete', 'emit']);
     });
+
+    it('если у кейса нет вложений, шлет пстой список fileIds', async () => {
+        const { service, nats } = setup();
+
+        await service.delete({ id: 'tc1' });
+
+        expect(nats.emit).toHaveBeenCalledWith(EVENT_TEST_CASE_DELETED, { id: 'tc1', fileIds: [] });
+    });
+
+    it('если БД не смогла удалить кейс, событие не шлется', async () => {
+        const { service, prisma, nats } = setup();
+
+        prisma.testCase.delete.mockRejectedValue(new Error('db down'));
+
+        await expect(service.delete({ id: 'tc1' })).rejects.toThrow('db down');
+        
+        expect(nats.emit).not.toHaveBeenCalled();
+    });
+
+    it('если nats.emit бросил исключение, кейс все равно счиатется удаленным', async () => {
+        const { service, prisma, nats } = setup();
+
+        nats.emit.mockImplementation(() => { throw new Error('nats down'); });
+
+        await expect(service.delete({ id: 'tc1' })).resolves.toEqual({ ok: true });
+    });
 });

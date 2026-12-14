@@ -1,4 +1,4 @@
-import { BadRequestException, Inject, Injectable, NotFoundException } from "@nestjs/common";
+import { BadRequestException, Inject, Injectable, Logger, NotFoundException } from "@nestjs/common";
 import { PrismaService } from "../prisma/prisma.service";
 import { ClientProxy } from "@nestjs/microservices";
 import { TestCase, TestCaseStep, TestCaseTask } from "../generated/prisma/client";
@@ -177,7 +177,13 @@ export class TestCasesService {
             id: dto.id,
             fileIds: attachments.map((a) => a.fileId)
         };
-        this.nats.emit(EVENT_TEST_CASE_DELETED, event);
+
+        try {
+            this.nats.emit(EVENT_TEST_CASE_DELETED, event);
+        } catch(e) {
+            Logger.warn(e);
+        }
+        
 
         return { ok: true };
     }
