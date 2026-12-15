@@ -15,6 +15,7 @@ export const CMD_FILE_DELETE_MANY = 'cmd.file.delete-many' as const;
 
 export const CMD_TEST_CASE_ATTACHMENT_LIST = 'cmd.test-case-attachment.list' as const;
 export const CMD_TEST_CASE_ATTACHMENT_DETACH = 'cmd.test-case-attachment.detach' as const;
+export const CMD_TEST_CASE_ATTACHMENT_ATTACH = 'cmd.test-case-attachment.attach' as const;
 
 export const CMD_USER_CHANGE_PASSWORD = 'cmd.user.change-password' as const;
 export const CMD_USER_CHANGE_EMAIL = 'cmd.user.change-email' as const;
@@ -38,6 +39,8 @@ export const CMD_TEST_CASE_TASK_LIST = 'cmd.test-case-task.list' as  const;
 export const CMD_TEST_CASE_SECTION_CREATE = 'cmd.test-case-section.create' as const;
 export const CMD_TEST_CASE_SECTION_LIST = 'cmd.test-case-section.list' as const;
 export const CMD_TEST_CASE_SECTION_SET_PIN = 'cmd.test-case-section.set-pin' as const;
+
+export const EVENT_TEST_CASE_DELETED = 'event.test-case.deleted' as const;
 
 export type CommandPattern =
   | typeof CMD_PING
@@ -69,4 +72,4 @@ export type CommandPattern =
   | typeof CMD_TEST_CASE_SECTION_LIST
   | typeof CMD_TEST_CASE_SECTION_SET_PIN
 
-  export type EventPattern = typeof EVENT_TEST_CASE_CREATED;
+  export type EventPattern = typeof EVENT_TEST_CASE_CREATED | typeof EVENT_TEST_CASE_DELETED;

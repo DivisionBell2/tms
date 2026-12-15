@@ -37,6 +37,7 @@ model TestCase {
 
   steps   TestCaseStep[]
   tasks   TestCaseTask[]
+  attachments TestCaseAttachment[]
   section TestCaseSection? @relation(fields: [sectionId], references: [id], onDelete: SetNull)
 
   @@index([authorName])
@@ -86,4 +87,16 @@ model TestCaseTask {
 
   @@index([testCaseId])
   @@map("test_case_tasks")
+}
+
+model TestCaseAttachment {
+  id String @id @default(uuid())
+  testCaseId String
+  fileId String
+  createdAt DateTime @default(now())
+
+  testCase TestCase @relation(fields: [testCaseId], references: [id], onDelete: Cascade)
+
+  @@index([testCaseId])
+  @@map("test_case_attachments")
 }

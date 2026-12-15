@@ -9,8 +9,10 @@ export {
   CMD_FILE_UPLOAD,
   CMD_FILE_GET_META,
   CMD_FILE_DELETE,
+  CMD_FILE_DELETE_MANY,
   CMD_TEST_CASE_ATTACHMENT_LIST,
   CMD_TEST_CASE_ATTACHMENT_DETACH,
+  CMD_TEST_CASE_ATTACHMENT_ATTACH,
   CMD_USER_CHANGE_PASSWORD,
   CMD_USER_CHANGE_EMAIL,
   CMD_TEST_CASE_CREATE,
@@ -27,6 +29,7 @@ export {
   CMD_TEST_CASE_SECTION_LIST,
   CMD_TEST_CASE_SECTION_SET_PIN,
   EVENT_TEST_CASE_CREATED,
+  EVENT_TEST_CASE_DELETED,
   type CommandPattern,
   type EventPattern
 } from './messages/index.js';
@@ -48,6 +51,7 @@ export type {
   FileMetaDto,
   FileGetMetaRequestDto,
   FileDeleteRequestDto,
+  FileDeleteManyRequestDto,
 } from './dto/file.dto.js';
 
 export type {
@@ -98,7 +102,12 @@ export type {
   ListTestCaseAttachmentsResponseDto,
   TestCaseAttachmentLinkDto,
   ListTestCaseAttachmentLinksRequestDto,
-  DetachTestCaseFileRequestDto
+  DetachTestCaseFileRequestDto,
+  AttachTestCaseFileRequestDto,
+  TestCaseDeletedEventDto
 } from './dto/test-case-attachement.dto.js';
 
-export { MAX_ATACHMENT_SIZE } from './limits.js';
+export {
+  MAX_ATACHMENT_SIZE,
+  MAX_ATTACHMENTS_PER_TEST_CASE
+} from './limits.js';

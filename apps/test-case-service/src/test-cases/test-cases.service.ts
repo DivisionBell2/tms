@@ -1,4 +1,4 @@
-import { BadRequestException, Inject, Injectable, NotFoundException } from "@nestjs/common";
+import { BadRequestException, Inject, Injectable, Logger, NotFoundException } from "@nestjs/common";
 import { PrismaService } from "../prisma/prisma.service";
 import { ClientProxy } from "@nestjs/microservices";
 import { TestCase, TestCaseStep, TestCaseTask } from "../generated/prisma/client";
@@ -22,7 +22,9 @@ import {
     UpdateTestCaseRequestDto,
     UpdateTestCaseTaskRequestDto,
     UpsertTestCaseStepsRequestDto,
-    TestCaseTaskStatus
+    TestCaseTaskStatus,
+    TestCaseDeletedEventDto,
+    EVENT_TEST_CASE_DELETED
 } from "@tms/contracts";
 
 @Injectable()
@@ -164,7 +166,24 @@ export class TestCasesService {
 
         if (!existing) throw new NotFoundException('Test case not found');
 
+        const attachments = await this.prisma.testCaseAttachment.findMany({
+            where: { testCaseId: dto.id },
+            select: { fileId: true }
+        });
+
         await this.prisma.testCase.delete({ where: { id: dto.id }});
+
+        const event: TestCaseDeletedEventDto = {
+            id: dto.id,
+            fileIds: attachments.map((a) => a.fileId)
+        };
+
+        try {
+            this.nats.emit(EVENT_TEST_CASE_DELETED, event);
+        } catch(e) {
+            Logger.warn(e);
+        }
+        
 
         return { ok: true };
     }
