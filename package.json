@@ -21,7 +21,8 @@
     "dev:infra": "docker compose up -d",
     "prisma:migrate": "bash scripts/prisma-migrate.sh",
     "prisma:generate": "pnpm --filter \"./apps/*\" -r --if-present run prisma:generate",
-    "prisma:deploy": "pnpm --filter \"./apps/*\" -r --if-present run prisma:deploy"
+    "prisma:deploy": "pnpm --filter \"./apps/*\" -r --if-present run prisma:deploy",
+    "test": "pnpm -r --reporter=append-only --if-present test"
   },
   "dependencies": {
     "@tms/contracts": "workspace:*"
