@@ -26,7 +26,7 @@
     let authorFilter = $state('');
     let titleFilter = $state('');
     let statusFilter = $state<'' | TestCaseStatus>('');
-    type DateOp = '' | 'eq' | 'gt' | 'lt';
+    type DateOp = '' | 'eq' | 'gte' | 'lte';
     let createdOp = $state<DateOp>('');
     let createdDate = $state('');
     let updatedOp = $state<DateOp>('');
@@ -101,6 +101,7 @@
 
         const start = new Date(y, m - 1, d);
         const next = new Date(y, m - 1, d + 1);
+        const endOfDay = new Date(next.getTime() - 1);
 
         if (op === 'eq') {
             const end = new Date(`${date}T23:59:59.999`);
@@ -108,11 +109,11 @@
             return { from: start.toISOString(), to: new Date(next.getTime() - 1).toISOString() };
         }
 
-        if (op === 'gt') {
-            return { from: next.toISOString() };
+        if (op === 'gte') {
+            return { from: start.toISOString() };
         }
 
-        return { to: start.toISOString() };
+        return { to: endOfDay.toISOString() };
     }
 
     function buildQuery(): URLSearchParams {
@@ -372,8 +373,8 @@
                     <select bind:value={createdOp} onchange={() => page = 1} aria-label="Условие по дате создания">
                         <option value="">— не фильтровать</option>
                         <option value="eq">= точно</option>
-                        <option value="gt">&gt; позже</option>
-                        <option value="lt">&lt; раньше</option>
+                        <option value="gte">&gt;= не раньше</option>
+                        <option value="lte">&lt;= не позже</option>
                     </select>
                     <input type="date" bind:value={createdDate} oninput={() => (page = 1)} />
                 </div>
@@ -383,8 +384,8 @@
                     <select bind:value={updatedOp} onchange={() => page = 1} aria-label="Условие по дате создания">
                         <option value="">— не фильтровать</option>
                         <option value="eq">= точно</option>
-                        <option value="gt">&gt; позже</option>
-                        <option value="lt">&lt; раньше</option>
+                        <option value="gte">&gt;= не раньше</option>
+                        <option value="lte">&lt;= не позже</option>
                     </select>
                     <input type="date" bind:value={updatedDate} oninput={() => (page = 1)} />
                 </div>
