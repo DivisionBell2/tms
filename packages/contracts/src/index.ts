@@ -111,3 +111,10 @@ export {
   MAX_ATACHMENT_SIZE,
   MAX_ATTACHMENTS_PER_TEST_CASE
 } from './limits.js';
+
+export type {
+  ChecklistDto,
+  CreateChecklistRequestDto,
+  ListChecklistsRequestDto,
+  ListChecklistsResponseDto,
+} from './dto/checklist.dto.js'
