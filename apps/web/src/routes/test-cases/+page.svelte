@@ -11,6 +11,7 @@
 	import { createSectionsController } from "$lib/test-cases/sections-controller.svelte";
 	import { resolveCreateHotkey } from "$lib/test-cases/hotkeys";
 	import CreateSectionModal from "$lib/components/test-cases/CreateSectionModal.svelte";
+    import { DATE_OP_OPTIONS, dateBounds, type DateOp } from '$lib/test-cases/date-filter';
     
     let rows = $state<TestCaseDto[]>([]);
     let page = $state(1);
@@ -26,7 +27,6 @@
     let authorFilter = $state('');
     let titleFilter = $state('');
     let statusFilter = $state<'' | TestCaseStatus>('');
-    type DateOp = '' | 'eq' | 'gte' | 'lte';
     let createdOp = $state<DateOp>('');
     let createdDate = $state('');
     let updatedOp = $state<DateOp>('');
@@ -93,28 +93,6 @@
     const isMac = typeof navigator !== 'undefined' && /mac/i.test(navigator.userAgent);
     const shortcutLabel = isMac ? '% + N' : 'Ctrl + N';
     const sectionShortcutLabel = isMac ? '⌘ + ⌥ + N' : 'Ctrl + Alt + N';
-
-    function dateBounds(op: DateOp, date: string): { from?: string; to?: string } {
-        if (!op || !date) return {};
-
-        const [y, m, d] = date.split('-').map(Number);
-
-        const start = new Date(y, m - 1, d);
-        const next = new Date(y, m - 1, d + 1);
-        const endOfDay = new Date(next.getTime() - 1);
-
-        if (op === 'eq') {
-            const end = new Date(`${date}T23:59:59.999`);
-            
-            return { from: start.toISOString(), to: new Date(next.getTime() - 1).toISOString() };
-        }
-
-        if (op === 'gte') {
-            return { from: start.toISOString() };
-        }
-
-        return { to: endOfDay.toISOString() };
-    }
 
     function buildQuery(): URLSearchParams {
         const qs = new URLSearchParams({ sort, order });
@@ -371,21 +349,19 @@
             <th>
                 <div class="date-cell">
                     <select bind:value={createdOp} onchange={() => page = 1} aria-label="Условие по дате создания">
-                        <option value="">— не фильтровать</option>
-                        <option value="eq">= точно</option>
-                        <option value="gte">&gt;= не раньше</option>
-                        <option value="lte">&lt;= не позже</option>
+                        {#each DATE_OP_OPTIONS as option (option.value)}
+                            <option value={option.value}>{option.label}</option>
+                        {/each}
                     </select>
                     <input type="date" bind:value={createdDate} oninput={() => (page = 1)} />
                 </div>
             </th>
             <th>
                 <div class="date-cell">
-                    <select bind:value={updatedOp} onchange={() => page = 1} aria-label="Условие по дате создания">
-                        <option value="">— не фильтровать</option>
-                        <option value="eq">= точно</option>
-                        <option value="gte">&gt;= не раньше</option>
-                        <option value="lte">&lt;= не позже</option>
+                    <select bind:value={updatedOp} onchange={() => page = 1} aria-label="Условие по дате изменения">
+                        {#each DATE_OP_OPTIONS as option (option.value)}
+                            <option value={option.value}>{option.label}</option>
+                        {/each}
                     </select>
                     <input type="date" bind:value={updatedDate} oninput={() => (page = 1)} />
                 </div>

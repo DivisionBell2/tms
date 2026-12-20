@@ -5,7 +5,7 @@ export interface DateBounds {
     to?: string;
 }
 
-export const DATE_OP_POTIONS: { value: DateOp; label: string }[] = [
+export const DATE_OP_OPTIONS: { value: DateOp; label: string }[] = [
     { value: '', label: '- не фильтровать' },
     { value: 'eq', label: '= точно' },
     { value: 'gte', label: '>= не раньше' },
@@ -29,5 +29,9 @@ export function dateBounds(op: DateOp, date: string): { from?: string; to?: stri
         return { from: start.toISOString() };
     }
 
-    return { to: endOfDay.toISOString() };
+    if (op === 'lte') {
+        return { to: endOfDay.toISOString() };
+    }
+
+    return {};
 }
