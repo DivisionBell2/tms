@@ -20,7 +20,7 @@ import {
 } from "@tms/contracts";
 import { firstValueFrom } from "rxjs";
 import { JwtAuthGuard } from "./jwt-auth.guard";
-import { Throttle, ThrottlerGuard } from "@nestjs/throttler";
+import { ThrottlerGuard } from "@nestjs/throttler";
 
 export type AuthedRequest = { userId: string };
 
