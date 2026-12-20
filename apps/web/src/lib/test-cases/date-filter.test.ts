@@ -11,6 +11,8 @@ function local(iso: string): string {
     );
 }
 
+const moment = new Date(2026, 11, 15, 10, 30).getTime();
+
 describe('dateBounds', () => {
     describe('без фильтра', () => {
         it.each(['', 'eq', 'gte', 'lte'] as DateOp[])('пустая дата при операторое "%s" - фильтра нет', (op) => {
@@ -43,6 +45,12 @@ describe('dateBounds', () => {
 
             expect(Object.keys(bounds)).toStrictEqual(['from']);
         });
+
+        it('дата попадает не попадает в нижнюю границы календаря', () => {
+            const { from } = dateBounds('eq', '2026-12-16');
+
+            expect(new Date(from!).getTime()).not.lessThan(moment);
+        });
     });
 
     describe('<= не позже', () => {
@@ -56,6 +64,12 @@ describe('dateBounds', () => {
             const bounds = dateBounds('lte', '2026-12-15');
 
             expect(Object.keys(bounds)).toStrictEqual(['to']);
+        });
+
+        it('дата попадает не попадает в верхнюю границы календаря', () => {
+            const { to } = dateBounds('eq', '2026-12-14');
+
+            expect(new Date(to!).getTime()).not.greaterThan(moment);
         });
     });
 
@@ -87,6 +101,13 @@ describe('dateBounds', () => {
 
             expect(local(from!)).toBe(`${date} 00:00:00.000`);
             expect(local(to!)).toBe(`${date} 23:59:59.999`);
+        });
+
+        it('дата попадает в границы календаря', () => {
+            const { from, to } = dateBounds('eq', '2026-12-15');
+
+            expect(new Date(from!).getTime()).lessThan(moment);
+            expect(new Date(to!).getTime()).greaterThan(moment);
         });
     });
 
