@@ -23,7 +23,8 @@ export const load: LayoutServerLoad = async ({ cookies, url }) => {
     const isPrivate =
         url.pathname === '/' ||
         url.pathname.startsWith('/profile') ||
-        url.pathname.startsWith('/test-cases');
+        url.pathname.startsWith('/test-cases') ||
+        url.pathname.startsWith('/checklists');
 
     // сперва проверяется бэкенд, если он доступен то потом проверяется авторизация
     // на публичных страницах это не нужно, потому что если бэкенд недоступен, то и авторизация не нужна

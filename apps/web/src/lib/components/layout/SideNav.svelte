@@ -10,7 +10,7 @@
 
     const ITEMS: NavItem[] = [
         { href: '/test-cases', label: 'Тест-кейсы', icon: 'checklist'},
-        { href: '/checklists', label: 'Чек-листы', icon: 'fact_check', disabled: true },
+        { href: '/checklists', label: 'Чек-листы', icon: 'fact_check' },
         { href: '/test-plans', label: 'Тест-планы', icon: 'event_note', disabled: true },
         { href: '/profile', label: 'Профиль', icon: 'person'},
     ];
