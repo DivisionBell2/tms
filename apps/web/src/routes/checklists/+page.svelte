@@ -40,9 +40,15 @@
 	}
 </script>
 
-<div>
+<div class="page">
 	<header class="page-head">
+		{#if list.total > 0}
+		<h1>Чек-листы ({list.total})</h1>
+		{/if}
+		
+		{#if list.total == 0}
 		<h1>Чек-листы</h1>
+         {/if}
 	</header>
 	{#if list.error}
 		<p class="text-danger" role="alert">{list.error}</p>
@@ -90,3 +96,65 @@
 		{/snippet}
 	</DataTable>
 </div>
+
+<style>
+	.page {
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-md);
+	}
+
+	.page-head h1 {
+		margin: 0;
+	}
+
+	.create {
+		display: flex;
+		gap: var(--space-sm);
+	}
+
+	.create input {
+		flex: 1;
+		padding: var(--space-sm) var(--space-md);
+		border: 1px solid var(--accent);
+		border-radius: var(--radius-sm);
+		background: var(--bg);
+		color: var(--text);
+		font: inherit;
+	}
+
+	.create button {
+		display: inline-flex;
+		align-items: center;
+		gap: var(--space-xs);
+		padding: var(--space-sm) var(--space-lg);
+		border: none;
+		border-radius: var(--radius-md);
+		background: var(--accent);
+		color: var(--text);
+		font: inherit;
+		font-weight: 500;
+		cursor: pointer;
+		box-shadow: var(--shadow-1);
+	}
+
+	.create button:disabled {
+		opacity: 0.5;
+		cursor: not-allowed;
+	}
+
+	.title-link {
+		color: var(--text);
+		font-weight: 500;
+		text-decoration: none;
+	}
+
+	.title-link:hover {
+		color: var(--info);
+	}
+
+	.cell-date {
+		font-size: 0.875rem;
+		color: var(--text-muted);
+	}
+</style>
