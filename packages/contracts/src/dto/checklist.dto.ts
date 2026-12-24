@@ -1,6 +1,6 @@
 export interface ChecklistDto {
     id: string;
-    authroId: string;
+    authorId: string;
     authorName: string;
     title: string;
     description: string;
