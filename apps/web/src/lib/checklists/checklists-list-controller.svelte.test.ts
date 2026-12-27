@@ -131,4 +131,22 @@ describe('create', () => {
             body: JSON.stringify({ title: 'Smoke' })
         });
     });
+
+    it('возвращает созданный чек-лист', async () => {
+        const { list, request } = setup();
+        request.mockResolvedValueOnce(jsonResponse(makeChecklist('new'), 201));
+
+        const created = await list.create('Smoke');
+
+        expect(created?.id).toBe('new');
+    });
+
+    it('пустое назваие не отправляет и возвращает null', async () => {
+        const { list, request } = setup();
+
+        const created = await list.create('   ');
+
+        expect(created).toBeNull();
+        expect(request).not.toHaveBeenCalled();
+    });
 });

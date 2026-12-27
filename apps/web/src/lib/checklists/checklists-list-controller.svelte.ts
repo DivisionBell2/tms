@@ -71,6 +71,10 @@ export function createChecklistsListController(
     }
 
     async function create(title: string): Promise<ChecklistDto | null> {
+        const clean = title.trim();
+
+        if (!clean) return null;
+        
         const res = await request('/api/checklists', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
