@@ -59,6 +59,27 @@ export function createChecklistsListController(
         }
     }
 
+    async function setPage(next: number): Promise<void> {
+        page = next;
+        await load();
+    }
+
+    async function setFilter(next: string): Promise<void> {
+        filter = next.trim();
+        page = 1;
+        await load();
+    }
+
+    async function create(title: string): Promise<ChecklistDto | null> {
+        const res = await request('/api/checklists', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ title: title.trim() })
+        });
+
+        return (await res.json()) as ChecklistDto;
+    }
+
     return {
         get items() {
             return items;
@@ -79,8 +100,8 @@ export function createChecklistsListController(
             return error;
         },
         load,
-        setPage: async () => { },
-        setFilter: async () => { },
-        create: async () => null
+        setPage,
+        setFilter,
+        create
     }
 }

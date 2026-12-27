@@ -85,5 +85,50 @@ describe('load', () => {
         finish(jsonResponse(emptyPage));
         await pending;
         expect(list.loading).toBe(false);
-    })
+    });
+});
+
+describe('setPage', () => {
+    it('запоминает страницу и грузит ее', async () => {
+        const { list, request } = setup();
+
+        await list.setPage(3);
+
+        expect(list.page).toBe(3);
+        expect(request).toHaveBeenLastCalledWith('/api/checklists?page=3&pageSize=20');
+    });
+});
+
+describe('setFilter', () => {
+    it('ищет по обрезанному тексту и возвращается на первую страницу', async () => {
+        const { list, request } = setup();
+        await list.setPage(3);
+
+        await list.setFilter('  login ');
+        expect(list.page).toBe(1);
+        expect(request).toHaveBeenLastCalledWith('/api/checklists?page=1&pageSize=20&filter=login');
+    });
+
+    it('пустой поиск не попадает в адрес', async () => {
+        const { list, request } = setup();
+        await list.setFilter('login');
+        await list.setFilter('   ');
+
+        expect(request).toHaveBeenLastCalledWith('/api/checklists?page=1&pageSize=20');
+    });
+});
+
+describe('create', () => {
+    it('шлет POST с обрезанным названием', async () => {
+        const { list, request } = setup();
+        request.mockResolvedValueOnce(jsonResponse(makeChecklist('new'), 201));
+
+        await list.create('  Smoke  ');
+
+        expect(request).toHaveBeenCalledWith('/api/checklists', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ title: 'Smoke' })
+        });
+    });
 });
