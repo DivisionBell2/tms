@@ -1,3 +1,4 @@
+import { readMessage } from "$lib/http";
 import type { ChecklistDto, ListChecklistsResponseDto } from "@tms/contracts";
 
 export interface ChecklistsListDeps {
@@ -74,14 +75,22 @@ export function createChecklistsListController(
         const clean = title.trim();
 
         if (!clean) return null;
-        
-        const res = await request('/api/checklists', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ title: title.trim() })
-        });
 
-        return (await res.json()) as ChecklistDto;
+        try {
+            const res = await request('/api/checklists', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ title: title.trim() })
+            });
+
+            if (!res.ok) throw new Error(await readMessage(res, 'Не удалось создать чек-лист'));
+
+            return (await res.json()) as ChecklistDto;
+        } catch (e) {
+            error = e instanceof Error ? e.message : 'Не удалось создать чек-лист';
+
+            return null;
+        }
     }
 
     return {

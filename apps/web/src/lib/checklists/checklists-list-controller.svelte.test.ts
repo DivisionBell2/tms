@@ -149,4 +149,23 @@ describe('create', () => {
         expect(created).toBeNull();
         expect(request).not.toHaveBeenCalled();
     });
+
+    it('при отказе показыавает сообщение сервера и возвращает null', async () => {
+        const { list, request } = setup();
+        request.mockResolvedValueOnce(jsonResponse({ message: 'Title is required' }, 400));
+
+        const created = await list.create('x');
+
+        expect(created).toBeNull();
+        expect(list.error).toBe('Title is required');
+    });
+
+    it('без сообщения сервера пишет текст по-умолчанию', async () => {
+        const { list, request } = setup();
+        request.mockResolvedValueOnce(jsonResponse({}, 500));
+
+        await list.create('x');
+
+        expect(list.error).toBe('Не удалось создать чек-лист');
+    });
 });

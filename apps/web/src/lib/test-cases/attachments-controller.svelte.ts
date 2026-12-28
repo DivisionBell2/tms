@@ -1,6 +1,7 @@
 import type { ListTestCaseAttachmentsResponseDto, TestCaseAttachmentDto } from "@tms/contracts";
 import { validateFile, type UploadItem } from "./attachments";
 import { uploadFile } from "./upload";
+import { readMessage } from "$lib/http";
 
 export interface AttachementsDeps {
     getTestCaseId: () => string;
@@ -16,13 +17,6 @@ export interface AttachementsController {
     upload: (files: File[]) => Promise<void>;
     remove: (item: TestCaseAttachmentDto) => Promise<void>;
 }
-
-async function readMessage(res: Response, fallback: string): Promise<string> {
-    const body = await res.json().catch(() => ({}));
-
-    return typeof body.message === 'string' ? body.message : fallback;
-}
-
 
 export function createAttachementsController(deps: AttachementsDeps): AttachementsController {
     const request = deps.request ?? fetch;
