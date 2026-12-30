@@ -42,6 +42,9 @@ export const CMD_TEST_CASE_SECTION_SET_PIN = 'cmd.test-case-section.set-pin' as 
 
 export const EVENT_TEST_CASE_DELETED = 'event.test-case.deleted' as const;
 
+export const CMD_CHECKLIST_CREATE = 'cmd.checklist.create' as const;
+export const CMD_CHECKLIST_LIST = 'cmd.checklist.list' as const;
+
 export type CommandPattern =
   | typeof CMD_PING
   | typeof CMD_AUTH_REGISTER
@@ -71,5 +74,7 @@ export type CommandPattern =
   | typeof CMD_TEST_CASE_SECTION_CREATE
   | typeof CMD_TEST_CASE_SECTION_LIST
   | typeof CMD_TEST_CASE_SECTION_SET_PIN
+  | typeof CMD_CHECKLIST_CREATE
+  | typeof CMD_CHECKLIST_LIST
 
   export type EventPattern = typeof EVENT_TEST_CASE_CREATED | typeof EVENT_TEST_CASE_DELETED;
