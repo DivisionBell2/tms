@@ -1,5 +1,5 @@
 import { Body, Controller, Get, Inject, Post, Query, Req, UseGuards } from "@nestjs/common";
-import { ChecklistDto, CMD_CHECKLIST_CREATE, CMD_USER_GET_BY_ID, CreateChecklistRequestDto, ListChecklistsResponseDto, UserPublicDto } from "@tms/contracts";
+import { ChecklistDto, CMD_CHECKLIST_CREATE, CMD_CHECKLIST_LIST, CMD_USER_GET_BY_ID, CreateChecklistRequestDto, ListChecklistsRequestDto, ListChecklistsResponseDto, UserPublicDto } from "@tms/contracts";
 import { JwtAuthGuard } from "../auth/jwt-auth.guard";
 import { ClientProxy } from "@nestjs/microservices";
 import { type AuthedRequest } from "../auth/auth-http.controller";
@@ -15,13 +15,13 @@ export class ChecklistsHttpController {
     @Post()
     async create(@Req() req: AuthedRequest, @Body() body: CreateChecklistBody): Promise<ChecklistDto> {
         const author = await firstValueFrom(
-            this.nats.send<UserPublicDto>(CMD_USER_GET_BY_ID, { userId: req.userId})
+            this.nats.send<UserPublicDto | null>(CMD_USER_GET_BY_ID, { userId: req.userId})
         );
 
         const dto: CreateChecklistRequestDto = {
             ...body,
             authorId: req.userId,
-            authorName: author.displayName
+            authorName: author?.displayName ?? ''
         }
 
         return firstValueFrom(this.nats.send<ChecklistDto>(CMD_CHECKLIST_CREATE, dto));
@@ -29,10 +29,16 @@ export class ChecklistsHttpController {
 
     @Get()
     async list(
-        @Query('page') _page = '1',
-        @Query('pageSize') _pageSize = '20',
-        @Query('filter') _filter?: string
+        @Query('page') page = '1',
+        @Query('pageSize') pageSize = '20',
+        @Query('filter') filter?: string
     ): Promise<ListChecklistsResponseDto> {
-        return { items: [], total: 9, page: 1, pageSize: 20 };
+        const dto: ListChecklistsRequestDto = {
+            page: Number(page) || 1,
+            pageSize: Number(pageSize) || 20,
+            filter: filter?.trim() || undefined
+        }
+
+        return firstValueFrom(this.nats.send<ListChecklistsResponseDto>(CMD_CHECKLIST_LIST, dto));
     }
 }

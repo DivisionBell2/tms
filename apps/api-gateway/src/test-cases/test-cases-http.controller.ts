@@ -49,9 +49,9 @@ export class TestCasesHttpController {
             this.nats.send<UserPublicDto>(CMD_USER_GET_BY_ID, { userId: req.userId })
         )
         const dto: CreateTestCaseRequestDto = {
+            ...body,
             authorId: req.userId,
-            authorName: author?.displayName ?? '',
-            ...body
+            authorName: author?.displayName ?? ''
         }
         
         return firstValueFrom(this.nats.send<TestCaseDto>(CMD_TEST_CASE_CREATE, dto))
